@@ -1,45 +1,25 @@
-# Analisis Sentimen Media Sosial dan Pergerakan Harga Saham
+# Analisis Sentimen Twitter dan Pergerakan Saham
 
-Proyek ini menggabungkan tweet terkait saham dari X (Twitter) dengan data harga dan volume perdagangan harian dari Yahoo Finance. Analisis mencakup data yang tersedia dari 30 September 2021 hingga 29 September 2022 dan menguji apakah fitur sentimen membantu klasifikasi arah pergerakan harga harian.
+Proyek ini dibuat untuk mata kuliah Analisis Big Data. Kami ingin tahu: **kalau sebuah saham ramai dibicarakan di Twitter, apakah harganya cenderung naik, atau saham itu cuma lagi menarik perhatian?**
 
-## Struktur proyek
+## Data yang digunakan
 
-| Lokasi | Isi |
-| --- | --- |
-| [`data/raw/`](data/raw/) | `stock_tweets.csv` berisi teks tweet, waktu, dan ticker. `stock_yfinance_data.csv` berisi harga dan volume perdagangan harian. |
-| [`data/processed/`](data/processed/) | `cleaned_tweets.csv` berisi teks yang sudah dibersihkan dan ditokenisasi. `cleaned_stock_data.csv` mencakup imbal hasil dan perubahan harga harian. |
-| [`notebooks/`](notebooks/) | Dua notebook untuk prapemrosesan, eksplorasi, pemodelan, dan visualisasi. |
-| [`outputs/figures/`](outputs/figures/) | Grafik EDA dan hasil analisis yang sudah disimpan. |
-| [`paper/`](paper/) | Folder untuk naskah laporan. |
+Kami menggunakan [dataset publik dari Kaggle](https://www.kaggle.com/datasets/equinxx/stock-tweets-for-sentiment-analysis-and-prediction) yang berisi cuitan tentang 25 saham dan data perdagangan harian dari Yahoo Finance. Periode pengamatannya 30 September 2021 sampai 29 September 2022. Setelah data dibersihkan dan cuitan dicocokkan dengan kode sahamnya, ada **56.492 cuitan** yang kami analisis.
 
-## Menjalankan analisis dengan data yang tersedia
+## Apa yang kami lakukan?
 
-Jalankan perintah berikut dari direktori utama proyek dengan Python 3. Sebaiknya gunakan lingkungan virtual.
+Kami menghitung seberapa sering setiap saham dibicarakan, mengelompokkan nada cuitan menjadi positif, netral, atau negatif, lalu membandingkannya dengan volume perdagangan dan perubahan harga. Kami juga mencoba melihat apakah informasi dari cuitan membantu model menebak arah harga.
 
-```bash
-python -m pip install -r requirements.txt
-python -m pip install wordcloud
-python -m jupyter notebook
-```
+## Apa yang kami temukan?
 
-1. Buka [`02_eda_data_analytics_visualization.ipynb`](notebooks/02_eda_data_analytics_visualization.ipynb).
-2. Pada sel yang membaca CSV, ubah nama file menjadi `../data/processed/cleaned_tweets.csv` dan `../data/processed/cleaned_stock_data.csv`. Notebook membaca kedua CSV dari direktori kerja kernel, dan jalur relatif ini berlaku saat kernel berjalan dari folder `notebooks/`.
-3. Jalankan semua sel secara berurutan. Grafik ditampilkan di notebook. Sel yang memanggil `savefig` juga menyimpan PNG ke direktori kerja kernel.
+Saham yang lebih ramai dibicarakan cenderung lebih aktif diperdagangkan. Namun, ramainya percakapan hampir tidak berkaitan dengan apakah harga saham naik atau turun. Jadi, **jumlah cuitan lebih berguna untuk melihat saham mana yang sedang menarik perhatian**, bukan untuk menentukan arah harganya.
 
-Untuk menjalankan notebook kedua di Google Colab, unggah kedua CSV dari `data/processed/` ke direktori kerja sesi, pertahankan nama file bawaan, dan pasang dependensi tambahan dengan `%pip install vaderSentiment wordcloud` sebelum menjalankan analisis.
+## Visualisasi
 
-## Mengulang prapemrosesan dari data mentah
+![Jumlah cuitan per saham dan per bulan](outputs/figures/01_eda/01_eda_jumlah_tweet_per_saham_dan_bulan.png)
 
-1. Buat arsip ZIP dengan `stock_tweets.csv` dan `stock_yfinance_data.csv` dari `data/raw/` di tingkat teratas arsip.
-2. Buka [`01_data_storage_and_preprocessing.ipynb`](notebooks/01_data_storage_and_preprocessing.ipynb) di Google Colab. Jalankan sel secara berurutan dan unggah ZIP ketika diminta.
-3. Notebook menyaring periode pengamatan, menangani data kosong dan duplikat, membersihkan teks, melakukan lemmatisasi dengan model spaCy `en_core_web_sm`, dan menghitung imbal hasil harian.
-4. Unduh `hasil_preprocessing.zip` dari sel terakhir. Gunakan `cleaned_tweets.csv` dan `cleaned_stock_data.csv` dari arsip sebagai masukan notebook kedua.
+[Grafik lainnya](outputs/figures/) · [Notebook analisis](notebooks/)
 
-## Metode dan keluaran
-
-- **Eksplorasi data** mencakup volume tweet, kata dan pasangan kata yang sering muncul, perubahan harga, volatilitas, serta korelasi Spearman.
-- **Analisis sentimen** menggunakan VADER untuk memberi skor dan label sentimen pada tweet yang menyebut ticker terkait. Notebook juga menampilkan sentimen mingguan bersama harga penutupan untuk TSLA.
-- **Klasifikasi arah harga** membandingkan Logistic Regression dan Random Forest, dengan dan tanpa fitur sentimen dan jumlah tweet dari hari perdagangan sebelumnya. Evaluasi dilaporkan dengan akurasi, skor F1, dan matriks konfusi.
-- **Pengelompokan saham** menggunakan K-Means, skor siluet untuk mengevaluasi jumlah klaster, dan PCA untuk menampilkan klaster dalam dua dimensi.
-
-Grafik yang sudah tersedia dapat dibuka di [hasil EDA](outputs/figures/01_eda/) dan [hasil analisis data](outputs/figures/02_analisis_data/).
+<!-- Aktifkan tautan ini setelah GitHub Pages terbit:
+[📊 Lihat grafik interaktif](https://nabilah-nugroho.github.io/stock-sentiment-analysis/)
+-->
